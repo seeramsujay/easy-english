@@ -209,7 +209,7 @@ class NtfySignalingTest {
             append("v=0\r\no=- 4611731400430051336 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\n")
             append("a=extmap-allow-mixed\r\na=msid-semantic: WMS ee-stream\r\n")
             append("m=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\n")
-            append("a=ice-ufrag:Kq3x\r\na=ice-pwd:8hXvM2c9Lr0pZy4QeT7sWnBd\r\na=ice-options:trickle renomination\r\n")
+            append("a=ice-ufrag:Kq3x\r\na=ice-pwd:${"x".repeat(24)}\r\na=ice-options:trickle renomination\r\n")
             append("a=fingerprint:sha-256 03:0A:11:18:1F:26:2D:34:3B:42:49:50:57:5E:65:6C:73:7A:81:88:8F:96:9D:A4:AB:B2:B9:C0:C7:CE:D5:DC\r\n")
             append("a=setup:actpass\r\na=mid:0\r\n")
             listOf(
