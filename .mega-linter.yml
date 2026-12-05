@@ -9,3 +9,8 @@ REPOSITORY_CHECKOV_DISABLE_ERRORS: true
 C_CLANG_FORMAT_DISABLE_ERRORS: true
 CPP_CPPLINT_DISABLE_ERRORS: true
 KOTLIN_KTLINT_DISABLE_ERRORS: true
+# Android lint and the Kotlin compiler gate the app (see the Android CI job). detekt's default rules
+# clash with Compose (PascalCase @Composable functions, long parameter lists), so it reports only.
+KOTLIN_DETEKT_DISABLE_ERRORS: true
+# grype often fails to load its own vulnerability database in CI; report, don't block.
+REPOSITORY_GRYPE_DISABLE_ERRORS: true
