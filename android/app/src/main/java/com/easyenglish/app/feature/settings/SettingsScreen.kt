@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.NoiseAware
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -271,7 +272,12 @@ private fun AdvancedTab(s: AppSettings, vm: SettingsViewModel) {
         footer = "The signaling server only introduces the two phones; audio flows directly between them. " +
             "Deploy your own free one from the /signaling folder (Cloudflare Workers).",
     ) {
-        ClickRow(Icons.Rounded.Router, "Signaling server", s.signalingUrl.ifBlank { vm.buildSignalingServer.ifBlank { "Not set" } }, colors.secondary) {
+        ClickRow(
+            Icons.Rounded.Router,
+            "Signaling server",
+            s.signalingUrl.ifBlank { vm.buildSignalingServer.ifBlank { if (s.ntfyFallback) "Not set — using the public relay" else "Not set" } },
+            colors.secondary,
+        ) {
             dialog = "signaling"
         }
         RowDivider()
@@ -279,6 +285,20 @@ private fun AdvancedTab(s: AppSettings, vm: SettingsViewModel) {
             FilledTonalButton(modifier = Modifier.padding(start = ContentIndent), onClick = vm::testSignaling, enabled = serverTest?.running != true) { Text("Test server") }
         }
         TestResultLine(serverTest)
+        RowDivider()
+        SwitchRow(
+            Icons.Rounded.Public,
+            "Public relay fallback",
+            "When no server is set, connect calls through ntfy.sh (free, no setup; limited daily use per network)",
+            s.ntfyFallback,
+        ) { on ->
+            vm.update { it.copy(ntfyFallback = on) }
+            vm.clearServerTest()
+        }
+        if (s.ntfyFallback) {
+            RowDivider()
+            ClickRow(null, "Relay server", s.ntfyServer.removePrefix("https://")) { dialog = "ntfy" }
+        }
         RowDivider()
         ClickRow(Icons.Rounded.Tune, "STUN servers", s.stunServers.ifBlank { "None" }) { dialog = "stun" }
         RowDivider()
@@ -387,6 +407,18 @@ private fun AdvancedTab(s: AppSettings, vm: SettingsViewModel) {
             onDismiss = { dialog = null },
             onSave = { v ->
                 vm.update { it.copy(signalingUrl = v) }
+                vm.clearServerTest()
+            },
+        )
+        "ntfy" -> EditTextDialog(
+            title = "Relay server",
+            initial = s.ntfyServer,
+            help = "Any ntfy server. Use your own (docs.ntfy.sh/install) to avoid ntfy.sh's daily limits.",
+            placeholder = AppSettings.DEFAULT_NTFY,
+            validate = { SettingsViewModel.httpUrlError(it) },
+            onDismiss = { dialog = null },
+            onSave = { v ->
+                vm.update { it.copy(ntfyServer = v.ifBlank { AppSettings.DEFAULT_NTFY }) }
                 vm.clearServerTest()
             },
         )

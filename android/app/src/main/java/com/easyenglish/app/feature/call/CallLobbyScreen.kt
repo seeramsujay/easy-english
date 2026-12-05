@@ -1,6 +1,7 @@
 package com.easyenglish.app.feature.call
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AddIcCall
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
@@ -57,7 +59,13 @@ import com.easyenglish.app.ui.components.rememberMicPermission
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CallLobbyScreen(callsReady: Boolean, onBack: () -> Unit, onStart: (CallMode) -> Unit, onOpenAdvanced: () -> Unit) {
+fun CallLobbyScreen(
+    callsReady: Boolean,
+    viaPublicRelay: Boolean,
+    onBack: () -> Unit,
+    onStart: (CallMode) -> Unit,
+    onOpenAdvanced: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val requestMic = rememberMicPermission()
     var code by rememberSaveable { mutableStateOf("") }
@@ -132,6 +140,25 @@ fun CallLobbyScreen(callsReady: Boolean, onBack: () -> Unit, onStart: (CallMode)
                 onClick = { start(CallMode.Random) },
             )
 
+            if (viaPublicRelay) {
+                Row(
+                    Modifier
+                        .padding(top = 12.dp)
+                        .fillMaxWidth()
+                        .background(colors.surfaceContainerHigh, MaterialTheme.shapes.medium)
+                        .clickable(onClick = onOpenAdvanced)
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Icon(Icons.Rounded.Public, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        "Connecting through the free public relay (ntfy.sh). Great for trying it out; for many users, set up your own server in Advanced settings.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
             Row(Modifier.padding(top = 12.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.Top) {
                 Icon(Icons.Rounded.VerifiedUser, null, tint = colors.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
@@ -175,7 +202,7 @@ private fun NotConfigured(onOpenAdvanced: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Text(
             "Phones find each other through a small, free signaling server (it never hears your audio). " +
-                "This build doesn't include one yet — add its address in Advanced settings.",
+                "This build doesn't include one and the public relay is turned off — set one up in Advanced settings.",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,

@@ -90,6 +90,8 @@ class SettingsRepository(
             creativity = p[K.creativity] ?: d.creativity,
             coachServerUrl = p[K.coachServerUrl] ?: d.coachServerUrl,
             signalingUrl = p[K.signalingUrl] ?: d.signalingUrl,
+            ntfyFallback = p[K.ntfyFallback] ?: d.ntfyFallback,
+            ntfyServer = p[K.ntfyServer] ?: d.ntfyServer,
             stunServers = p[K.stunServers] ?: d.stunServers,
             turnUrl = p[K.turnUrl] ?: d.turnUrl,
             turnUsername = p[K.turnUsername] ?: d.turnUsername,
@@ -115,6 +117,8 @@ class SettingsRepository(
         p[K.creativity] = s.creativity.coerceIn(0f, 1f)
         p[K.coachServerUrl] = s.coachServerUrl.trim()
         p[K.signalingUrl] = s.signalingUrl.trim()
+        p[K.ntfyFallback] = s.ntfyFallback
+        p[K.ntfyServer] = s.ntfyServer.trim().trimEnd('/').ifEmpty { AppSettings.DEFAULT_NTFY }
         p[K.stunServers] = s.stunServers.trim()
         p[K.turnUrl] = s.turnUrl.trim()
         p[K.turnUsername] = s.turnUsername.trim()
@@ -142,6 +146,8 @@ class SettingsRepository(
         val creativity = floatPreferencesKey("creativity")
         val coachServerUrl = stringPreferencesKey("coach_server_url")
         val signalingUrl = stringPreferencesKey("signaling_url")
+        val ntfyFallback = booleanPreferencesKey("ntfy_fallback")
+        val ntfyServer = stringPreferencesKey("ntfy_server")
         val stunServers = stringPreferencesKey("stun_servers")
         val turnUrl = stringPreferencesKey("turn_url")
         val turnUsername = stringPreferencesKey("turn_username")

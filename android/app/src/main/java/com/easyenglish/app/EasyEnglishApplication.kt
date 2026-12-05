@@ -13,6 +13,7 @@ import com.easyenglish.app.core.speech.SpeechInput
 import com.easyenglish.app.core.speech.SpeechOutput
 import com.easyenglish.app.feature.call.AndroidCallEnvironment
 import com.easyenglish.app.feature.call.CallEnvironment
+import com.easyenglish.app.feature.call.NtfySignalingConnector
 import com.easyenglish.app.feature.call.OkHttpSignalingConnector
 import com.easyenglish.app.feature.call.SignalingConnector
 import com.easyenglish.app.feature.call.WebRtcEngine
@@ -61,8 +62,15 @@ class AppContainer(app: Application) {
     val buildCoachServerUrl: String = BuildConfig.COACH_SERVER_URL
     fun signalingUrl(s: AppSettings): String? = normalizeSignalingUrl(s.signalingUrl.ifBlank { BuildConfig.SIGNALING_URL })
 
-    fun signalingConnector(s: AppSettings): SignalingConnector =
-        OkHttpSignalingConnector(http, requireNotNull(signalingUrl(s)) { "No signaling server configured" })
+    /** Calls work if a signaling server is set, or via the public ntfy relay when allowed. */
+    fun callsAvailable(s: AppSettings): Boolean = signalingUrl(s) != null || s.ntfyFallback
+    fun usingNtfy(s: AppSettings): Boolean = signalingUrl(s) == null && s.ntfyFallback
+
+    fun signalingConnector(s: AppSettings): SignalingConnector {
+        signalingUrl(s)?.let { return OkHttpSignalingConnector(http, it) }
+        check(s.ntfyFallback) { "No signaling server configured" }
+        return NtfySignalingConnector(http, s.ntfyServer)
+    }
 }
 
 /** Keeps ViewModel factories one line: `viewModel { MyViewModel(container.settings) }`. */

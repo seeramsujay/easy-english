@@ -110,6 +110,11 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        // Opt-in live test against the public ntfy.sh: ./gradlew testDebugUnitTest -Pntfy.live=true
+        unitTests.all { it.systemProperty("ntfy.live", (findProperty("ntfy.live") as String?) ?: "false") }
+    }
+
     lint {
         abortOnError = true
         // Versions are pinned on purpose (gradle/libs.versions.toml); don't nag about newer ones.

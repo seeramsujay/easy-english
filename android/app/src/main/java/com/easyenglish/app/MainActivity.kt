@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
 
 // ----- App-wide state -------------------------------------------------------------------------
 
-data class Readiness(val coach: Boolean, val calls: Boolean)
+data class Readiness(val coach: Boolean, val calls: Boolean, val callsViaPublicRelay: Boolean = false)
 
 class AppViewModel(private val c: AppContainer) : ViewModel() {
     /** Null until DataStore has answered (a few ms); the window background shows meanwhile. */
@@ -88,7 +88,8 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
     val readiness: StateFlow<Readiness> = combine(c.settings.settings, c.secrets.keyHint) { s, hint ->
         Readiness(
             coach = resolveRoute(s, hint?.let { "set" }, c.buildCoachServerUrl) != CoachRoute.NotConfigured,
-            calls = c.signalingUrl(s) != null,
+            calls = c.callsAvailable(s),
+            callsViaPublicRelay = c.usingNtfy(s),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, Readiness(coach = false, calls = false))
 
@@ -179,6 +180,7 @@ fun EasyEnglishRoot() {
                     composable<LobbyRoute> { entry ->
                         CallLobbyScreen(
                             callsReady = ready.calls,
+                            viaPublicRelay = ready.callsViaPublicRelay,
                             onBack = { nav.back(entry) },
                             onStart = { mode -> nav.go(entry, mode.toRoute()) },
                             onOpenAdvanced = { nav.go(entry, SettingsRoute(tab = 1)) },

@@ -40,6 +40,9 @@ data class AppSettings(
     // ----- Advanced: calls & network
     /** Blank = use the signaling server baked into this build (if any). */
     val signalingUrl: String = "",
+    /** With no signaling server set, relay call setup through a public ntfy server instead. */
+    val ntfyFallback: Boolean = true,
+    val ntfyServer: String = DEFAULT_NTFY,
     val stunServers: String = DEFAULT_STUN,
     val turnUrl: String = "",
     val turnUsername: String = "",
@@ -55,6 +58,7 @@ data class AppSettings(
     companion object {
         const val DEFAULT_MODEL = "gemini-flash-lite-latest"
         const val FALLBACK_MODEL = "gemini-flash-latest"
+        const val DEFAULT_NTFY = "https://ntfy.sh"
         const val DEFAULT_STUN = "stun:stun.l.google.com:19302, stun:stun1.l.google.com:19302"
         val SUGGESTED_MODELS = listOf("gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash")
     }

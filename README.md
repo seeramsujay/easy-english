@@ -25,12 +25,12 @@
 | **🎙️ AI speaking coach** | Tap the mic and talk. Live captions show what you said; the coach replies out loud and shows a gentle, more natural way to say your sentence. Pick a topic (coffee shop, job interview, travel…) or chat freely. |
 | **📞 Voice calls with people** | Create a room and share a 6-letter code with a friend, or get matched with a random learner. Audio goes directly phone-to-phone, encrypted end to end, with a 4-digit + emoji code to confirm nobody is listening in. |
 | **📈 Real progress** | Daily streak, sentences practiced and call minutes — counted from what you actually do. |
-| **⚙️ Settings** | *General*: name, theme (incl. Material You), accent (US/UK/Indian/Australian), voice speed, auto-send, haptics. *Advanced*: AI source, Gemini key & model, creativity, coach server, signaling server, STUN/TURN, hide-my-IP relay mode, echo cancellation, noise suppression, diagnostics, resets. |
+| **⚙️ Settings** | *General*: name, theme (incl. Material You), accent (US/UK/Indian/Australian), voice speed, auto-send, haptics. *Advanced*: AI source, Gemini key & model, creativity, coach server, signaling server, public relay fallback, STUN/TURN, hide-my-IP relay mode, echo cancellation, noise suppression, diagnostics, resets. |
 
 ### How it stays free
 
 - **AI Coach** — each learner pastes a **free Google Gemini API key** (about a minute, no card) on first use. The key is encrypted on the phone and only ever sent to Google. Operators can optionally host a shared coach server instead (`api/coach.js`).
-- **Calls** — audio is peer-to-peer, so there are no media servers to pay for. Phones find each other through a tiny signaling server that runs on Cloudflare's free tier (`signaling/`).
+- **Calls** — audio is peer-to-peer, so there are no media servers to pay for. Phones find each other through a tiny signaling server on Cloudflare's free tier (`signaling/`). **Until you deploy one, calls fall back to the free public ntfy.sh relay**, so they work out of the box (fine for trying it out and small groups; ntfy.sh allows ~250 messages per network per day, and a call uses about 12).
 
 ---
 
@@ -68,7 +68,7 @@ make run        # build, install and open the app on your phone/emulator
 make check      # everything CI runs: Android tests + lint, server tests, release build
 ```
 
-The AI Coach works as soon as a learner adds their key. For calls, start a signaling server:
+The AI Coach works as soon as a learner adds their key. Calls work immediately through the ntfy.sh fallback. To develop against your own signaling server:
 
 ```bash
 make signaling-dev        # local server on :8787
@@ -94,7 +94,7 @@ Everything is optional; learners can also set both servers in Settings → Advan
 
 | Setting | Property / env var | Purpose |
 | :--- | :--- | :--- |
-| Signaling server | `signalingUrl` / `SIGNALING_URL` | Lets calls work out of the box |
+| Signaling server | `signalingUrl` / `SIGNALING_URL` | Your own call server (otherwise the ntfy.sh fallback is used) |
 | Coach server | `coachServerUrl` / `COACH_SERVER_URL` | Shared AI coach, so learners don't need their own key |
 | Release signing | `android/key.properties` or `EE_KEYSTORE_*` | Otherwise release builds use the debug key (with a warning) |
 

@@ -131,6 +131,7 @@ class CallViewModel(
                     if (isHost && mode != CallMode.Random) _state.update { it.copy(phase = CallPhase.WaitingForFriend(code)) }
                 }
                 is SignalEvent.PeerJoined -> {
+                    event.isHost?.let { isHost = it }
                     partner = event.name
                     startMedia(settings, conn, isHost)
                 }

@@ -84,7 +84,9 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
         viewModelScope.launch {
             val s = c.settings.current()
             val base = c.signalingUrl(s)
-            _serverTest.value = if (base == null) {
+            _serverTest.value = if (base == null && s.ntfyFallback) {
+                testNtfy(s.ntfyServer)
+            } else if (base == null) {
                 TestResult(ok = false, message = "No server address set.")
             } else {
                 val health = base.replaceFirst("wss://", "https://").replaceFirst("ws://", "http://") + "/health"
@@ -102,6 +104,20 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
                 }
             }
         }
+    }
+
+    /** ntfy exposes /v1/health → {"healthy":true}. */
+    private suspend fun testNtfy(server: String): TestResult = withContext(Dispatchers.IO) {
+        val url = server.trimEnd('/') + "/v1/health"
+        runCatching {
+            c.http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+                if (r.isSuccessful && r.body?.string().orEmpty().contains("\"healthy\":true")) {
+                    TestResult(ok = true, message = "No server set — calls will use the public relay at ${server.removePrefix("https://")}, which is reachable.")
+                } else {
+                    TestResult(ok = false, message = "The public relay answered with HTTP ${r.code}.")
+                }
+            }
+        }.getOrElse { TestResult(ok = false, message = "Couldn't reach the public relay at $url") }
     }
 
     fun clearServerTest() {

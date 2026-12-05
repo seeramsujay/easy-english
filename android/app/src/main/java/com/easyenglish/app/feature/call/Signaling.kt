@@ -20,7 +20,8 @@ import okhttp3.WebSocketListener
 
 sealed interface SignalEvent {
     data class Welcome(val isHost: Boolean) : SignalEvent
-    data class PeerJoined(val name: String) : SignalEvent
+    /** [isHost] is set by relays that decide roles only once both people are present (ntfy). */
+    data class PeerJoined(val name: String, val isHost: Boolean? = null) : SignalEvent
     data class Signal(val data: JsonObject) : SignalEvent
     data object PeerLeft : SignalEvent
     data object RoomFull : SignalEvent

@@ -66,6 +66,13 @@ hibernation, so idle rooms cost nothing.
 | `{"type":"peer-left"}` / `{"type":"full"}` | server → client | Partner gone / room has two people |
 | `/match` → `{"type":"matched","room":"M…"}` | server → both | Random matchmaking, then both join that room |
 
+**ntfy fallback** (`NtfySignalingConnector`): when no server is configured, the same events are
+produced over a public ntfy topic. Rooms use `ee1-<sha256(room code)>`; peers announce with
+`hello`/`here`, and the smaller random peer ID makes the offer. Signals are deflated and base64'd
+(under ntfy's 4 KB limit) and ICE candidates are batched, so a call uses about 12 messages. Messages
+are sent with `Cache: no`. Random matchmaking uses a shared lobby topic: a waiting learner proposes a
+room to a newcomer, who accepts the first proposal.
+
 **On the phone** (`feature/call/`):
 
 - `OkHttpSignalingConnector`: the WebSocket client with a 20 s ping.
@@ -89,6 +96,6 @@ a cross-checked vector.
 
 | Suite | Command | What it covers |
 | :--- | :--- | :--- |
-| Android unit tests (44) | `make test` | Settings & streaks on a real DataStore, coach client & ViewModel (fake HTTP/speech), call ViewModel state machine, SAS vector, signaling client against a local WebSocket server |
+| Android unit tests (50) | `make test` | Settings & streaks on a real DataStore, coach client & ViewModel (fake HTTP/speech), call ViewModel state machine, SAS vector, signaling client against a local WebSocket server, ntfy relay against an in-process fake ntfy (+ opt-in live test against ntfy.sh) |
 | Signaling server (9) | `make signaling-test` | Runs the Worker in local workerd: roles, relay, full room, leave, ping, matchmaking |
 | Coach proxy (4) | `make coach-test` | Mocked Gemini: no paywall, model fallback, validation, outage |

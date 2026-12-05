@@ -3,9 +3,9 @@
 Both servers are optional and fit in free tiers. Without them:
 
 - the **AI Coach** still works — each learner adds their own free Gemini key;
-- **calls** show a friendly "add a connection server" screen.
+- **calls** still work through the **public ntfy.sh relay** (see below), with daily limits.
 
-## 1. Signaling server (needed for calls) — Cloudflare Workers, free
+## 1. Signaling server (recommended for calls) — Cloudflare Workers, free
 
 ```bash
 make signaling-test      # optional: run its tests locally first
@@ -33,6 +33,26 @@ talk from your laptop.
 
 **Local development:** `make signaling-dev`, then use `http://10.0.2.2:8787` from the emulator (or
 your laptop's LAN IP from a phone). Only debug builds accept plain `http://`/`ws://`.
+
+### Zero-setup fallback: ntfy
+
+With no signaling server set, the app relays call setup through [ntfy.sh](https://ntfy.sh), a free
+public pub/sub service (`NtfySignalingConnector`). Audio is still peer-to-peer; only the few setup
+messages pass through ntfy. Limits of the public server:
+
+- about **250 messages per day per IP address**. A call uses about 12, but phones on the same mobile
+  network often share one IP, so busy apps will hit this;
+- best-effort service, with no uptime guarantee.
+
+Learners can turn it off or point it at another ntfy server in **Settings → Advanced → Public relay
+fallback / Relay server**. Self-hosting ntfy (`docs.ntfy.sh/install`) removes the limits, but at that
+point deploying `/signaling` is just as easy.
+
+To check the fallback against the real ntfy.sh (uses about 10 messages):
+
+```bash
+cd android && ./gradlew testDebugUnitTest --tests '*NtfyLiveTest*' -Pntfy.live=true
+```
 
 ## 2. TURN server (optional)
 
