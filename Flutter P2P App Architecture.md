@@ -1,3 +1,5 @@
+> **Historical document.** Written for the original Flutter + RevenueCat (Shipaton) plan. EasyEnglish is now a fully free native Android app — see [README.md](README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works today.
+
 # **Architectural Framework for a Serverless, End-to-End Encrypted Peer-to-Peer Language Learning Platform in Flutter**
 
 ## **Executive Summary & System Overview**

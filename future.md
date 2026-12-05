@@ -1,3 +1,5 @@
+> **Historical document.** Written for the original Flutter + RevenueCat (Shipaton) plan. EasyEnglish is now a fully free native Android app — see [README.md](README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works today.
+
 # 🔮 Future Horizons & Strategic Roadmap: EasyEnglish
 
 > Production engineering roadmap for serverless WebRTC audio/video teleoperation, SFrame E2EE encryption, and Gemini real-time voice coaching.

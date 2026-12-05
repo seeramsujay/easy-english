@@ -1,207 +1,112 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="EasyEnglish Logo" width="130" height="130" />
+  <img src="assets/logo.svg" alt="EasyEnglish Logo" width="120" height="120" />
 </p>
 
 <h1 align="center">EasyEnglish</h1>
 
 <p align="center">
-  <strong>Serverless, End-to-End Encrypted Peer-to-Peer Language Learning with Zero-Cost Gemini AI Coaching (Flutter)</strong>
+  <strong>Practice speaking English out loud — with an AI coach or a real person. Free forever.</strong><br/>
+  No ads · No subscriptions · No account · Open source
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter" alt="Flutter" />
-  <img src="https://img.shields.io/badge/WebRTC-P2P%20E2EE-333333?style=flat-square&logo=webrtc" alt="WebRTC" />
-  <img src="https://img.shields.io/badge/AI-Gemini%20Flash-8E75B2?style=flat-square&logo=google" alt="Gemini" />
-  <img src="https://img.shields.io/badge/Monetization-RevenueCat-E84E36?style=flat-square" alt="RevenueCat" />
-  <img src="https://img.shields.io/badge/Status-Maintained-success?style=flat-square" alt="Status" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?style=flat-square&logo=android" alt="Android" />
+  <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/Calls-WebRTC%20P2P-333333?style=flat-square&logo=webrtc" alt="WebRTC" />
+  <img src="https://img.shields.io/badge/AI-Google%20Gemini-8E75B2?style=flat-square&logo=google" alt="Gemini" />
 </p>
 
 ---
 
-## 🏆 RevenueCat Shipaton 2026 Submission
+## What it does
 
-EasyEnglish is engineered specifically for the **RevenueCat Shipaton 2026**:
-- **Target Launch:** August 1 – September 30, 2026.
-- **Supported Stores:** Google Play Store, Apple App Store, and Samsung Galaxy Store.
-- **Monetization Engine:** **RevenueCat SDK (`purchases_flutter`)** powering our **EasyEnglish Pro** subscriptions.
-- **"They Pay, You Keep It 100% Free" Architecture:**
-  - P2P calls have **$0 media server costs**.
-  - Pro AI Coaching is powered by your **Google Gemini API key safely hosted on a free Vercel Edge Function**.
-  - The Vercel function verifies the user's active RevenueCat subscription via the RevenueCat REST API before querying Gemini.
-  - A strict daily quota (50 queries/day) in Upstash Redis free tier ensures you **never exceed Google's or Vercel's free tiers**.
+| | |
+| :--- | :--- |
+| **🎙️ AI speaking coach** | Tap the mic and talk. Live captions show what you said; the coach replies out loud and shows a gentle, more natural way to say your sentence. Pick a topic (coffee shop, job interview, travel…) or chat freely. |
+| **📞 Voice calls with people** | Create a room and share a 6-letter code with a friend, or get matched with a random learner. Audio goes directly phone-to-phone, encrypted end to end, with a 4-digit + emoji code to confirm nobody is listening in. |
+| **📈 Real progress** | Daily streak, sentences practiced and call minutes — counted from what you actually do. |
+| **⚙️ Settings** | *General*: name, theme (incl. Material You), accent (US/UK/Indian/Australian), voice speed, auto-send, haptics. *Advanced*: AI source, Gemini key & model, creativity, coach server, signaling server, STUN/TURN, hide-my-IP relay mode, echo cancellation, noise suppression, diagnostics, resets. |
 
----
+### How it stays free
 
-## ✨ Key Features
-
-- **🌐 Serverless P2P Audio & Video Calls:** Direct WebRTC media streaming between language partners worldwide with zero cloud relay bottlenecks.
-- **🔐 End-to-End Encryption (E2EE):** Ephemeral ECDH (X25519) key agreement with AES-256-GCM data encryption and frame-level WebRTC Insertable Streams (SFrame). No intermediary can eavesdrop.
-- **🛡️ On-Device Safety Shield:** Dual-tier client-side moderation (regex/homoglyph/leetspeak filtering + on-device toxicity evaluation) ensures safe conversations without cloud privacy leaks.
-- **🤖 Intelligent Gemini AI Speaking Coach (Pro):** Fast, friendly conversational practice and instant grammar corrections powered by Gemini 1.5 Flash via our secure Vercel Edge Proxy.
-- **💳 Seamless In-App Monetization:** Native paywalls and subscription management via RevenueCat, offering monthly, annual, and lifetime fluency passes with full offline entitlement caching.
-- **⚡ Battery & Low-Spec Optimized:** Engineered to run smoothly on budget smartphones and developable on modest laptops (clean architecture, mock test drivers, zero emulator bloat).
+- **AI Coach** — each learner pastes a **free Google Gemini API key** (about a minute, no card) on first use. The key is encrypted on the phone and only ever sent to Google. Operators can optionally host a shared coach server instead (`api/coach.js`).
+- **Calls** — audio is peer-to-peer, so there are no media servers to pay for. Phones find each other through a tiny signaling server that runs on Cloudflare's free tier (`signaling/`).
 
 ---
 
-## 🏛️ System Architecture
-
-```
-                                  ┌──────────────────────────────┐
-                                  │   Ephemeral Edge Signaling   │
-                                  │ (Cloudflare Worker / Vercel) │
-                                  └──────────────┬───────────────┘
-                                                 │
-                                 Stateless SDP/ICE Exchange (<100ms)
-                                                 │
-                   ┌─────────────────────────────┴─────────────────────────────┐
-                   ▼                                                           ▼
-       ┌───────────────────────┐                                   ┌───────────────────────┐
-       │     Local Peer A      │                                   │     Remote Peer B     │
-       │                       │                                   │                       │
-       │ ┌───────────────────┐ │                                   │ ┌───────────────────┐ │
-       │ │   Local Safety    │ │                                   │ │   Local Safety    │ │
-       │ │  Moderation Tier  │ │                                   │ │  Moderation Tier  │ │
-       │ └─────────┬─────────┘ │                                   │ └─────────┬─────────┘ │
-       │           │           │                                   │           │           │
-       │ ┌─────────▼─────────┐ │       E2EE P2P WebRTC Stream      │ ┌─────────▼─────────┐ │
-       │ │  E2EE Crypto Core │ │ ◄═══════════════════════════════► │ │  E2EE Crypto Core │ │
-       │ │   (ECDH + AES)    │ │   (Encrypted Audio/Video/Data)    │ │   (ECDH + AES)    │ │
-       │ └───────────────────┘ │                                   │ └───────────────────┘ │
-       │                       │                                   │                       │
-       │ ┌───────────────────┐ │                                   │ ┌───────────────────┐ │
-       │ │ RevenueCat Gate   │ │                                   │ │ RevenueCat Gate   │ │
-       │ │ (purchases_flutter│ │                                   │ │ (purchases_flutter│ │
-       │ └─────────┬─────────┘ │                                   │ └───────────────────┘ │
-       └───────────┼───────────┘                                   └───────────────────────┘
-                   │
-                   │ (If Pro: Verified via RevenueCat REST API)
-                   ▼
-       ┌────────────────────────────────────────────────────────┐
-       │         Vercel Serverless AI Proxy (`/api/coach`)      │
-       │  1. Verifies RevenueCat `pro` entitlement in real time │
-       │  2. Tracks daily query quota (50/day) in Upstash Redis │
-       │  3. Queries Google Gemini 1.5 Flash (Free Tier)        │
-       │  ► Zero cost to creator | Key never exposed in APK     │
-       └────────────────────────────────────────────────────────┘
-```
-
----
-
-## 🛠️ Tech Stack
-
-| Domain | Technology / Package | Purpose | Cost to Creator |
-| :--- | :--- | :--- | :--- |
-| **Framework** | [Flutter 3.x](https://flutter.dev) / Dart 3.x | Cross-platform mobile UI | Free |
-| **P2P Networking** | [`flutter_webrtc`](https://pub.dev/packages/flutter_webrtc) | Native WebRTC audio/video/data channels | $0.00 |
-| **Signaling Engine** | Cloudflare Workers / Upstash Redis | Ephemeral, stateless SDP relay | $0.00 |
-| **Monetization** | [`purchases_flutter`](https://pub.dev/packages/purchases_flutter) & `purchases_ui_flutter` | RevenueCat subscriptions, entitlements & paywalls | $0.00 (under $2.5k/mo) |
-| **AI Speaking Coach** | Google Gemini 1.5 Flash via Vercel Edge Proxy | Real-time grammar & solo companion dialogue | $0.00 (within free tier) |
-| **Cryptography** | [`cryptography`](https://pub.dev/packages/cryptography) / Native FFI | Ephemeral ECDH X25519 & AES-256-GCM | $0.00 |
-| **State Management** | [`flutter_riverpod`](https://pub.dev/packages/flutter_riverpod) | Predictable, reactive, easily mockable state | Free |
-| **Local Storage** | [`flutter_secure_storage`](https://pub.dev/packages/flutter_secure_storage) | Encrypted keychain and cached entitlements | Free |
-
----
-
-## 📂 Project Structure
+## Repository layout
 
 ```
 easy-english/
-├── Flutter P2P App Architecture.md   # Architectural research report
-├── idea.md                           # Hackathon product pitch & zero-cost business model
-├── README.md                         # Project overview & developer guide
-├── ROADMAP.md                        # Phased Shipaton 2026 execution plan
-├── api/
-│   └── coach.js                      # Vercel Serverless Gemini Proxy with RevenueCat verification
-├── docs/                             # Deep-dive technical specifications
-│   ├── ARCHITECTURE.md               # WebRTC signaling, ICE, & E2EE details
-│   ├── VERCEL_GEMINI_AI_PROXY.md     # Full guide on Vercel + Gemini + RC verification
-│   ├── REVENUECAT_INTEGRATION.md     # RevenueCat offering, entitlements & paywalls
-│   ├── SAFETY_AND_MODERATION.md      # Dual-tier on-device moderation engine
-│   └── LOW_SPEC_DEV_GUIDE.md         # Fast dev guide for modest hardware (i5 / 8GB RAM)
-├── lib/
-│   ├── main.dart                     # App entry point & initialization
-│   ├── core/
-│   │   ├── constants/                # App keys, endpoints, route names
-│   │   ├── theme/                    # Light/Dark design system
-│   │   └── utils/                    # Logging, platform checks, network status
-│   ├── features/
-│   │   ├── call/                     # WebRTC P2P video/voice call interface
-│   │   ├── chat/                     # E2EE real-time text & practice chat
-│   │   ├── matchmaking/              # Ephemeral peer discovery & room pairing
-│   │   ├── moderation/               # On-device text & audio safety filters
-│   │   ├── ai_coach/                 # Gemini AI Coach client & speech UI
-│   │   └── paywall/                  # RevenueCat paywalls, tier gates & customer info
-│   └── services/
-│       ├── webrtc_service.dart       # WebRTC peer connection manager
-│       ├── signaling_service.dart    # Serverless edge signaling client
-│       ├── crypto_service.dart       # ECDH & AES-256-GCM encryption
-│       ├── ai_coach_service.dart     # HTTP client calling Vercel Gemini Proxy
-│       └── revenuecat_service.dart   # RevenueCat SDK wrapper & entitlement stream
-└── test/
-    ├── unit/                         # Fast unit tests for logic & services
-    ├── widget/                       # UI widget tests (headless)
-    └── mocks/                        # Mock signaling & mock RevenueCat clients
+├── Makefile                 # every task is one command — run `make`
+├── android/                 # the app (Kotlin, Jetpack Compose, Material 3)
+│   └── app/src/main/java/com/easyenglish/app/
+│       ├── MainActivity.kt           # navigation + app-wide state
+│       ├── EasyEnglishApplication.kt # small manual dependency container
+│       ├── core/settings/            # DataStore settings, progress, encrypted key store (Tink + Keystore)
+│       ├── core/speech/              # speech-to-text (live captions) and text-to-speech
+│       ├── feature/coach/            # Gemini / coach-server client, ViewModel, screen
+│       ├── feature/call/             # signaling client, WebRTC, SAS, call service, screens
+│       ├── feature/settings/         # General + Advanced tabs
+│       ├── feature/home/, onboarding/
+│       └── ui/                       # theme and shared components
+├── signaling/               # Cloudflare Worker: rooms + random matchmaking (+ browser test client)
+├── api/coach.js             # optional shared AI coach server (Vercel)
+└── docs/                    # architecture, self-hosting, privacy, low-spec dev guide
 ```
 
 ---
 
-## 🚀 Getting Started
+## Quick start
 
-### Prerequisites
-- **Flutter SDK:** 3.19+ ([Installation Guide](https://docs.flutter.dev/get-started/install))
-- **Dart SDK:** 3.3+
-- **Physical Device (Recommended):** An Android or iOS device connected via USB or Wi-Fi (avoids running heavy emulators on 8GB RAM machines).
+**Needs:** a JDK (any version — Gradle downloads 17), the Android SDK (`ANDROID_HOME` or
+`android/local.properties` with `sdk.dir=…`), and Node 22 for the servers. Gradle itself is bundled.
 
-### Quick Setup
+```bash
+make            # list every command
+make run        # build, install and open the app on your phone/emulator
+make check      # everything CI runs: Android tests + lint, server tests, release build
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/easy-english.git
-   cd easy-english
-   ```
+The AI Coach works as soon as a learner adds their key. For calls, start a signaling server:
 
-2. **Install Flutter dependencies:**
-   ```bash
-   flutter pub get
-   ```
+```bash
+make signaling-dev        # local server on :8787
+# then in the app: Settings → Advanced → Signaling server → http://10.0.2.2:8787 (emulator)
+```
 
-3. **Configure Environment Variables:**
-   Create an `.env` file (or use `--dart-define`):
-   ```env
-   REVENUECAT_GOOGLE_API_KEY=goog_xxxxxxx
-   REVENUECAT_APPLE_API_KEY=appl_xxxxxxx
-   AI_COACH_ENDPOINT=https://your-easyenglish-api.vercel.app/api/coach
-   ```
+Open `http://localhost:8787/` on your laptop to join a room from the browser and talk to the phone.
 
-4. **Deploy Vercel AI Proxy:**
-   Deploy `api/coach.js` to Vercel with environment variables:
-   - `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/))
-   - `REVENUECAT_SECRET_KEY` (from RevenueCat Dashboard)
-   - `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` (from [Upstash](https://upstash.com/))
+### Ship it
 
-5. **Run on a Connected Physical Device:**
-   ```bash
-   flutter run -d <device_id>
-   ```
+```bash
+make signaling-deploy     # one-time: deploys the signaling server to your free Cloudflare account
+cd android && ./gradlew assembleRelease -PsignalingUrl=wss://easyenglish-signaling.<you>.workers.dev
+```
 
-> 💡 **Developing on a resource-constrained laptop?**  
-> Check out [docs/LOW_SPEC_DEV_GUIDE.md](docs/LOW_SPEC_DEV_GUIDE.md) for tips on headless testing, disabling heavy Gradle daemons, using mock signaling drivers, and hot-reload shortcuts that keep your system fast and responsive.
+See **[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)** for the full checklist (signing, optional coach
+server, TURN).
 
----
+### Build configuration
 
-## 📄 Documentation
+Read in this order: Gradle property (`-Pname=…`) → `android/local.properties` → environment variable.
+Everything is optional; learners can also set both servers in Settings → Advanced.
 
-- [Product Pitch & Concept (`idea.md`)](idea.md)
-- [Comprehensive Implementation Roadmap (`ROADMAP.md`)](ROADMAP.md)
-- [Vercel Gemini AI Proxy Guide (`docs/VERCEL_GEMINI_AI_PROXY.md`)](docs/VERCEL_GEMINI_AI_PROXY.md)
-- [WebRTC & Signaling Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
-- [RevenueCat Integration Guide (`docs/REVENUECAT_INTEGRATION.md`)](docs/REVENUECAT_INTEGRATION.md)
-- [On-Device Safety & Moderation (`docs/SAFETY_AND_MODERATION.md`)](docs/SAFETY_AND_MODERATION.md)
-- [Low-Spec Development Workflow (`docs/LOW_SPEC_DEV_GUIDE.md`)](docs/LOW_SPEC_DEV_GUIDE.md)
+| Setting | Property / env var | Purpose |
+| :--- | :--- | :--- |
+| Signaling server | `signalingUrl` / `SIGNALING_URL` | Lets calls work out of the box |
+| Coach server | `coachServerUrl` / `COACH_SERVER_URL` | Shared AI coach, so learners don't need their own key |
+| Release signing | `android/key.properties` or `EE_KEYSTORE_*` | Otherwise release builds use the debug key (with a warning) |
+
+Release builds produce one small APK per CPU type (9–15 MB) plus a universal APK; the Play Store
+bundle (`make bundle`) is split automatically. The app keeps the original application ID, so it
+installs as an update over the earlier Flutter version.
 
 ---
 
-## 📜 License
+## Documentation
 
-Distributed under the MIT License. See `LICENSE` for more information.
+- [Architecture](docs/ARCHITECTURE.md) — how the app, calls and coach fit together
+- [Self-hosting](docs/SELF_HOSTING.md) — deploy the signaling server and the optional coach server
+- [Privacy & safety](docs/PRIVACY_AND_SAFETY.md) — what leaves the phone, and what doesn't
+- [Low-spec development](docs/LOW_SPEC_DEV_GUIDE.md) — working comfortably on an 8 GB laptop

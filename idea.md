@@ -1,3 +1,5 @@
+> **Historical document.** Written for the original Flutter + RevenueCat (Shipaton) plan. EasyEnglish is now a fully free native Android app — see [README.md](README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works today.
+
 # 💡 EasyEnglish: Product Concept & Hackathon Blueprint
 
 > **Submission Target:** RevenueCat Shipaton 2026  
