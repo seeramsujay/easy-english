@@ -99,7 +99,7 @@ private val Avatar = Color(0xFF4F46E5)
 fun CallScreen(mode: CallMode, onClose: () -> Unit) {
     val vm: CallViewModel = viewModel {
         val c = container
-        CallViewModel(mode, c.settings, c::signalingConnector, c.webRtc, c.callEnvironment, c.appScope)
+        CallViewModel(mode, c.settings, c::signalingConnector, c::fallbackConnector, c.webRtc, c.callEnvironment, c.appScope)
     }
     val state by vm.state.collectAsStateWithLifecycle()
     var showSas by rememberSaveable { mutableStateOf(false) }

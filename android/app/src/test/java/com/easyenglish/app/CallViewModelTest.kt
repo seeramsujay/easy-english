@@ -92,10 +92,13 @@ class CallViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.vm(mode: CallMode) = CallViewModel(
+    private val backups = mutableListOf<FakeConnection>()
+
+    private fun TestScope.vm(mode: CallMode, withBackup: Boolean = false) = CallViewModel(
         mode = mode,
         settingsRepo = settings,
         connectorFor = { SignalingConnector { path -> FakeConnection(path).also { connections += it } } },
+        fallbackFor = { if (withBackup) SignalingConnector { path -> FakeConnection(path).also { backups += it } } else null },
         media = { media },
         environment = env,
         appScope = backgroundScope,
@@ -237,5 +240,52 @@ class CallViewModelTest {
         advanceUntilIdle()
         assertTrue(vm.state.value.phase is CallPhase.Ended)
         assertTrue(connections.isEmpty())
+    }
+
+    @Test
+    fun `an unreachable server fails over to the backup relay with the same room code`() = runTest(main) {
+        val vm = vm(CallMode.CreateRoom, withBackup = true)
+        runCurrent()
+        val primary = connections.single()
+        primary.incoming.send(SignalEvent.Failed("Couldn't reach the call server."))
+        runCurrent()
+        val backup = backups.single()
+        assertEquals("same room on both relays", primary.path, backup.path)
+        backup.incoming.send(SignalEvent.Welcome(isHost = true))
+        runCurrent()
+        assertTrue(vm.state.value.phase is CallPhase.WaitingForFriend)
+    }
+
+    @Test
+    fun `problems after the server answered do not fail over`() = runTest(main) {
+        val vm = vm(CallMode.JoinRoom("ABC234"), withBackup = true)
+        runCurrent()
+        connections.single().incoming.send(SignalEvent.RoomFull)
+        runCurrent()
+        assertTrue(vm.state.value.phase is CallPhase.Ended)
+        assertTrue(backups.isEmpty())
+    }
+
+    @Test
+    fun `random matching fails over to the backup lobby`() = runTest(main) {
+        val vm = vm(CallMode.Random, withBackup = true)
+        runCurrent()
+        connections.single().incoming.send(SignalEvent.Failed("down"))
+        runCurrent()
+        val lobby = backups.single()
+        assertEquals("/match", lobby.path)
+        lobby.incoming.send(SignalEvent.Matched("MABCDEFG"))
+        runCurrent()
+        assertTrue("room joined on the relay that matched", backups[1].path.startsWith("/room/MABCDEFG"))
+        assertEquals(1, connections.size)
+    }
+
+    @Test
+    fun `without a backup an unreachable server ends with retry`() = runTest(main) {
+        val vm = vm(CallMode.CreateRoom)
+        runCurrent()
+        connections.single().incoming.send(SignalEvent.Failed("down"))
+        runCurrent()
+        assertTrue((vm.state.value.phase as CallPhase.Ended).canRetry)
     }
 }

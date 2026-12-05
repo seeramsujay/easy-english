@@ -24,10 +24,11 @@ fun config(name: String, env: String, default: String): String =
         ?: System.getenv(env)?.takeIf { it.isNotBlank() }
         ?: default
 
-// Both are optional. Without them the app still works: learners add their own free Gemini key,
-// and partner calls show how to connect a signaling server (Settings → Advanced).
+// Without a coach server, learners add their own free Gemini key. If the signaling server is
+// unreachable (or set to empty), calls fall back to the public ntfy.sh relay.
 val coachServerUrl = config("coachServerUrl", "COACH_SERVER_URL", "")
-val signalingUrl = config("signalingUrl", "SIGNALING_URL", "")
+// The project's own free Cloudflare Worker (deployed from /signaling). Override for your own fork.
+val signalingUrl = config("signalingUrl", "SIGNALING_URL", "wss://easyenglish-signaling.easyenglish-signaling.workers.dev")
 
 // ---------------------------------------------------------------------------------------------
 // Release signing: android/key.properties (storeFile, storePassword, keyAlias, keyPassword)

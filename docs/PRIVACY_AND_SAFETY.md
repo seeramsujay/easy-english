@@ -10,7 +10,7 @@ leaves the phone.
 | Gemini API key | Encrypted on the phone (Tink AES-256-GCM, Android Keystore) | Sent only to Google, in a header, never in a URL |
 | Anonymous install ID | Coach server only | Random UUID used for its daily quota; not linked to you |
 | Display name | The person you call, via the signaling server | Optional; defaults to "Learner" |
-| Call setup (when no server is set) | The public ntfy.sh relay | Compressed WebRTC offer/answer and network candidates (they include IP addresses), sent to a topic named by a hash of the room code, with ntfy's "don't cache" option. Topics on ntfy.sh are public: someone who knew your room code could read this setup data, but not your audio. Turn the fallback off in Settings → Advanced. |
+| Call setup (only if the signaling server is unset or unreachable) | The public ntfy.sh relay | Compressed WebRTC offer/answer and network candidates (they include IP addresses), sent to a topic named by a hash of the room code, with ntfy's "don't cache" option. Topics on ntfy.sh are public: someone who knew your room code could read this setup data, but not your audio. Turn the fallback off in Settings → Advanced. |
 | Call audio | Directly to the other phone | WebRTC DTLS-SRTP, end-to-end encrypted. Never touches our servers unless you configure a TURN relay, which still can't decrypt it. |
 | IP address | The other phone and the STUN server (normal for P2P calls) | Turn on **Settings → Advanced → Hide my IP address** with a TURN server to avoid this |
 | Settings, streak, counts | Stay on the phone | Excluded from cloud backup |

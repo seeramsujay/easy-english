@@ -5,11 +5,15 @@ Both servers are optional and fit in free tiers. Without them:
 - the **AI Coach** still works — each learner adds their own free Gemini key;
 - **calls** still work through the **public ntfy.sh relay** (see below), with daily limits.
 
+The app ships pointing at the project's own worker,
+`wss://easyenglish-signaling.easyenglish-signaling.workers.dev`. If you fork the app, deploy your own
+and set `signalingUrl`, so your users don't depend on someone else's free quota.
+
 ## 1. Signaling server (recommended for calls) — Cloudflare Workers, free
 
 ```bash
 make signaling-test      # optional: run its tests locally first
-make signaling-deploy    # logs in to Cloudflare (browser), then deploys
+make signaling-deploy    # logs in to Cloudflare if needed (browser — approve within ~2 min), then deploys
 ```
 
 Wrangler prints the URL, e.g. `https://easyenglish-signaling.<you>.workers.dev`. Check it:
@@ -36,7 +40,8 @@ your laptop's LAN IP from a phone). Only debug builds accept plain `http://`/`ws
 
 ### Zero-setup fallback: ntfy
 
-With no signaling server set, the app relays call setup through [ntfy.sh](https://ntfy.sh), a free
+If the signaling server is set to empty, or can't be reached when a call starts, the app relays call
+setup through [ntfy.sh](https://ntfy.sh), a free
 public pub/sub service (`NtfySignalingConnector`). Audio is still peer-to-peer; only the few setup
 messages pass through ntfy. Limits of the public server:
 

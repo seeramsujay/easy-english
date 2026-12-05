@@ -66,8 +66,10 @@ hibernation, so idle rooms cost nothing.
 | `{"type":"peer-left"}` / `{"type":"full"}` | server → client | Partner gone / room has two people |
 | `/match` → `{"type":"matched","room":"M…"}` | server → both | Random matchmaking, then both join that room |
 
-**ntfy fallback** (`NtfySignalingConnector`): when no server is configured, the same events are
-produced over a public ntfy topic. Rooms use `ee1-<sha256(room code)>`; peers announce with
+**ntfy fallback** (`NtfySignalingConnector`): used when no server is configured, or automatically
+when the server can't be reached at call start (`CallViewModel` tries relays in order; a relay counts
+as unreachable only if it fails before sending anything, and a created room keeps its code across
+relays). It produces the same events over a public ntfy topic. Rooms use `ee1-<sha256(room code)>`; peers announce with
 `hello`/`here`, and the smaller random peer ID makes the offer. Signals are deflated and base64'd
 (under ntfy's 4 KB limit) and ICE candidates are batched, so a call uses about 12 messages. Messages
 are sent with `Cache: no`. Random matchmaking uses a shared lobby topic: a waiting learner proposes a

@@ -30,7 +30,7 @@
 ### How it stays free
 
 - **AI Coach** — each learner pastes a **free Google Gemini API key** (about a minute, no card) on first use. The key is encrypted on the phone and only ever sent to Google. Operators can optionally host a shared coach server instead (`api/coach.js`).
-- **Calls** — audio is peer-to-peer, so there are no media servers to pay for. Phones find each other through a tiny signaling server on Cloudflare's free tier (`signaling/`). **Until you deploy one, calls fall back to the free public ntfy.sh relay**, so they work out of the box (fine for trying it out and small groups; ntfy.sh allows ~250 messages per network per day, and a call uses about 12).
+- **Calls** — audio is peer-to-peer, so there are no media servers to pay for. Phones find each other through a tiny signaling server on Cloudflare's free tier (`signaling/`), deployed at `easyenglish-signaling.easyenglish-signaling.workers.dev` and built into the app. **If it can't be reached, calls automatically fall back to the free public ntfy.sh relay** (fine for small groups; ntfy.sh allows ~250 messages per network per day, and a call uses about 12).
 
 ---
 
@@ -68,7 +68,7 @@ make run        # build, install and open the app on your phone/emulator
 make check      # everything CI runs: Android tests + lint, server tests, release build
 ```
 
-The AI Coach works as soon as a learner adds their key. Calls work immediately through the ntfy.sh fallback. To develop against your own signaling server:
+The AI Coach works as soon as a learner adds their key. Calls work immediately through the built-in server. To develop against a local signaling server:
 
 ```bash
 make signaling-dev        # local server on :8787
@@ -94,7 +94,7 @@ Everything is optional; learners can also set both servers in Settings → Advan
 
 | Setting | Property / env var | Purpose |
 | :--- | :--- | :--- |
-| Signaling server | `signalingUrl` / `SIGNALING_URL` | Your own call server (otherwise the ntfy.sh fallback is used) |
+| Signaling server | `signalingUrl` / `SIGNALING_URL` | Call server; defaults to the project's Cloudflare Worker. Forks: deploy your own (`make signaling-deploy`) and set this |
 | Coach server | `coachServerUrl` / `COACH_SERVER_URL` | Shared AI coach, so learners don't need their own key |
 | Release signing | `android/key.properties` or `EE_KEYSTORE_*` | Otherwise release builds use the debug key (with a warning) |
 

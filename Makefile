@@ -7,7 +7,7 @@ APP_ID := com.easyenglish.easy_english
 
 .DEFAULT_GOAL := help
 .PHONY: help run apk release bundle test lint check clean logs uninstall \
-        signaling-dev signaling-test signaling-deploy coach-test
+        signaling-dev signaling-test signaling-login signaling-deploy coach-test
 
 help: ## List available commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-17s %s\n", $$1, $$2}'
@@ -50,8 +50,11 @@ signaling-dev: ## Run the call signaling server locally (emulator: Settings → 
 signaling-test: ## Test the signaling server against a local Workers runtime
 	cd signaling && npm install --no-audit --no-fund && npm test
 
-signaling-deploy: ## Deploy the signaling server to your free Cloudflare account
-	cd signaling && npm install --no-audit --no-fund && npx wrangler login && npm run deploy
+signaling-login: ## Log in to Cloudflare (opens a browser; approve within ~2 minutes)
+	cd signaling && npm install --no-audit --no-fund && npx wrangler login
+
+signaling-deploy: ## Deploy the signaling server to your free Cloudflare account (logs in first if needed)
+	cd signaling && npm install --no-audit --no-fund && (npx wrangler whoami 2>/dev/null | grep -q "associated with" || npx wrangler login) && npm run deploy
 
 coach-test: ## Test the optional AI coach proxy (api/coach.js)
 	node --test api/test/coach.test.mjs

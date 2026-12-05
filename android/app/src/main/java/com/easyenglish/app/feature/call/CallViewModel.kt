@@ -47,6 +47,8 @@ class CallViewModel(
     private val mode: CallMode,
     private val settingsRepo: SettingsRepository,
     private val connectorFor: (AppSettings) -> SignalingConnector,
+    /** Backup relay (the public ntfy one) tried once if [connectorFor]'s server can't be reached. */
+    private val fallbackFor: (AppSettings) -> SignalingConnector? = { null },
     private val media: MediaSessionFactory,
     private val environment: CallEnvironment,
     /** Outlives the screen, so practice time is saved even when the user leaves right away. */
@@ -87,43 +89,70 @@ class CallViewModel(
         callJob = viewModelScope.launch {
             val settings = settingsRepo.current()
             iceConfigError(settings)?.let { return@launch end("Can't start the call", it, canRetry = false) }
-            val connector = connectorFor(settings)
-            when (mode) {
-                CallMode.CreateRoom -> joinRoom(connector, settings, RoomCode.generate())
-                is CallMode.JoinRoom -> joinRoom(connector, settings, mode.code)
-                CallMode.Random -> {
+            val relays = listOfNotNull(connectorFor(settings), fallbackFor(settings))
+            val code = when (mode) {
+                CallMode.CreateRoom -> RoomCode.generate() // same code on every relay we try
+                is CallMode.JoinRoom -> mode.code
+                CallMode.Random -> null
+            }
+            for ((i, relay) in relays.withIndex()) {
+                val canFailOver = i < relays.lastIndex
+                val room = code ?: run {
                     _state.update { it.copy(phase = CallPhase.Matching) }
-                    val room = matchmake(connector) ?: return@launch
-                    joinRoom(connector, settings, room)
-                }
+                    when (val r = matchmake(relay, canFailOver)) {
+                        is Lobby.Room -> r.code
+                        Lobby.Unreachable -> null
+                        Lobby.Ended -> return@launch
+                    }
+                } ?: continue
+                if (joinRoom(relay, settings, room, canFailOver)) return@launch
             }
         }
     }
 
-    /** Returns the matched room code, or null if the lobby failed (state already set to Ended). */
-    private suspend fun matchmake(connector: SignalingConnector): String? {
+    private sealed interface Lobby {
+        data class Room(val code: String) : Lobby
+        data object Unreachable : Lobby
+        data object Ended : Lobby
+    }
+
+    /** Waits in the lobby. [Lobby.Unreachable] means the relay never answered and another may be tried. */
+    private suspend fun matchmake(connector: SignalingConnector, canFailOver: Boolean): Lobby {
         val lobby = connector.connect(OkHttpSignalingConnector.MATCH_PATH)
         signaling = lobby
         var room: String? = null
+        var heard = false
+        var unreachable = false
         lobby.events.collect { event ->
             when (event) {
                 is SignalEvent.Matched -> {
                     room = event.room
                     lobby.close()
                 }
-                is SignalEvent.Failed -> end("Couldn't find a partner", event.message, canRetry = true)
-                else -> Unit
+                is SignalEvent.Failed -> if (!heard && canFailOver) {
+                    unreachable = true
+                    lobby.close()
+                } else {
+                    end("Couldn't find a partner", event.message, canRetry = true)
+                }
+                else -> heard = true
             }
         }
-        if (room == null && !finished) end("Couldn't find a partner", "The call server closed the connection.", canRetry = true)
-        return room
+        room?.let { return Lobby.Room(it) }
+        if (unreachable) return Lobby.Unreachable
+        if (!finished) end("Couldn't find a partner", "The call server closed the connection.", canRetry = true)
+        return Lobby.Ended
     }
 
-    private suspend fun joinRoom(connector: SignalingConnector, settings: AppSettings, code: String) {
+    /** Returns false if the relay never answered and another may be tried; true once the call is handled. */
+    private suspend fun joinRoom(connector: SignalingConnector, settings: AppSettings, code: String, canFailOver: Boolean): Boolean {
         val conn = connector.connect(OkHttpSignalingConnector.roomPath(code, settings.displayName))
         signaling = conn
         var isHost = false
+        var heard = false
+        var unreachable = false
         conn.events.collect { event ->
+            if (event !is SignalEvent.Failed) heard = true
             when (event) {
                 is SignalEvent.Welcome -> {
                     isHost = event.isHost
@@ -142,12 +171,20 @@ class CallViewModel(
                     canRetry = !everConnected,
                 )
                 SignalEvent.RoomFull -> end("That room is full", "Two people are already talking in room $code.", canRetry = false)
-                is SignalEvent.Failed -> if (!everConnected) end("Couldn't connect", event.message, canRetry = true)
+                is SignalEvent.Failed -> when {
+                    !heard && canFailOver -> {
+                        unreachable = true
+                        conn.close()
+                    }
+                    !everConnected -> end("Couldn't connect", event.message, canRetry = true)
+                }
                 SignalEvent.Waiting, is SignalEvent.Matched -> Unit
             }
         }
+        if (unreachable) return false
         // The socket closed. Once audio is flowing peer-to-peer the call carries on without it.
         if (!everConnected && !finished) end("Couldn't connect", "The call server closed the connection.", canRetry = true)
+        return true
     }
 
     private suspend fun startMedia(settings: AppSettings, conn: SignalingConnection, isHost: Boolean) {

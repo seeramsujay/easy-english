@@ -71,6 +71,10 @@ class AppContainer(app: Application) {
         check(s.ntfyFallback) { "No signaling server configured" }
         return NtfySignalingConnector(http, s.ntfyServer)
     }
+
+    /** When a real server is in use, the public relay becomes its automatic backup. */
+    fun fallbackConnector(s: AppSettings): SignalingConnector? =
+        if (signalingUrl(s) != null && s.ntfyFallback) NtfySignalingConnector(http, s.ntfyServer) else null
 }
 
 /** Keeps ViewModel factories one line: `viewModel { MyViewModel(container.settings) }`. */

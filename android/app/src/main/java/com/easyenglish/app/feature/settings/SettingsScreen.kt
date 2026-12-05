@@ -289,7 +289,7 @@ private fun AdvancedTab(s: AppSettings, vm: SettingsViewModel) {
         SwitchRow(
             Icons.Rounded.Public,
             "Public relay fallback",
-            "When no server is set, connect calls through ntfy.sh (free, no setup; limited daily use per network)",
+            "If the signaling server is unset or unreachable, connect calls through ntfy.sh (free; limited daily use per network)",
             s.ntfyFallback,
         ) { on ->
             vm.update { it.copy(ntfyFallback = on) }
