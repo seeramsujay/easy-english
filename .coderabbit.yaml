@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-version: "2"
 language: "en-US"
-tone_instructions: "Be extremely thorough, strict, and precise. Scrutinize architecture, security, performance, WebRTC, cryptographic robustness, and Flutter/Dart best practices across the entire repository."
+tone_instructions: "Be extremely thorough, strict, and precise. Scrutinize architecture, security, performance, WebRTC, cryptographic robustness, and Kotlin, Jetpack Compose and Android best practices across the entire repository."
 early_access: false
 reviews:
   profile: "chill"

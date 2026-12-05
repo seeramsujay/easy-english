@@ -23,25 +23,11 @@ migrate_working_dir/
 # is commented out by default.
 #.vscode/
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-.dart_tool/
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
+# Android / Gradle build outputs (more in android/.gitignore).
+# The Gradle wrapper (android/gradlew + gradle-wrapper.jar) IS committed, so no local Gradle is needed.
 /build/
-/coverage/
-
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
+.kotlin/
 /android/app/debug
-/android/app/profile
 /android/app/release
 
 # Local Android SDK, binaries, and tools
@@ -56,6 +42,3 @@ local.properties
 .env
 .env.*
 !.env.example
-
-# Widget Preview related
-.widget_preview/

@@ -1,0 +1,11 @@
+{
+  "threshold": 3,
+  "minLines": 8,
+  "reporters": ["console"],
+  "ignore": [
+    "**/build/**",
+    "**/node_modules/**",
+    "**/test/**",
+    "**/megalinter-reports/**"
+  ]
+}

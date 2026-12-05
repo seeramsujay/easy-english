@@ -1,0 +1,13 @@
+# Local development addresses and documentation placeholders
+^https?://localhost
+^https?://127\.0\.0\.1
+^https?://10\.0\.2\.2
+<you>
+<project>
+your-subdomain
+your-project
+# Sites that answer 403 to automated link checkers (the pages exist)
+^https://medium\.com/
+^https://www\.reddit\.com/
+^https://www\.libhunt\.com/
+^data:

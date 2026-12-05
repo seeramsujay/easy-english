@@ -1,0 +1,15 @@
+{
+  "name": "easyenglish-signaling",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WebRTC signaling relay for EasyEnglish (Cloudflare Worker + Durable Objects)",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --ip 0.0.0.0",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.165.0"
+  }
+}

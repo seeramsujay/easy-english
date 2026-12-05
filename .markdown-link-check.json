@@ -1,0 +1,9 @@
+{
+  "ignorePatterns": [
+    { "pattern": "^https?://(localhost|127\\.0\\.0\\.1|10\\.0\\.2\\.2)" },
+    { "pattern": "<you>|<project>|your-subdomain|your-project" },
+    { "pattern": "^https://(medium\\.com|www\\.reddit\\.com|www\\.libhunt\\.com)/" }
+  ],
+  "retryOn429": true,
+  "aliveStatusCodes": [200, 206, 301, 302]
+}
